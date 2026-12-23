@@ -375,7 +375,7 @@ make klayout-drc CELL=inverter
 make klayout-drc CELL=inverter DRC_LEVEL=regular
 ```
 
-**Magic DRC** runs a Magic DRC with all subcells flattened (`sak-drc.sh --flatten "*"`):
+**Magic DRC** runs Magic's full DRC on the layout (`sak-drc.sh --engine magic`), hierarchically and without flattening any cell:
 
 ```sh
 make magic-drc
