@@ -610,15 +610,15 @@ For full-RC extraction (`EXT_MODE=3`), `magic-pex` additionally exposes the thre
 
 | Variable | `sak-pex.sh` option | Default | Meaning |
 | --- | --- | --- | --- |
-| `THRESHOLD` | `-t` | `10000` mOhm | only nets above this resistance are split into an RC network |
-| `MINRES` | `-r` | `1000` mOhm | resistors below this value are merged away |
-| `MINDELAY` | `-y` | `1` ps | nets with a smaller RC delay are not split (`0` = gate by resistance only) |
+| `THRESHOLD` | `--res-threshold` | `10000` mOhm | only nets above this resistance are split into an RC network |
+| `MINRES` | `--min-res` | `1000` mOhm | resistors below this value are merged away |
+| `MINDELAY` | `--min-delay` | `1` ps | nets with a smaller RC delay are not split (`0` = gate by resistance only) |
 
 ```sh
 make magic-pex CELL=counter_top EXT_MODE=3 THRESHOLD=5000 MINRES=500 MINDELAY=2
 ```
 
-The `.subckt` name in the extracted SPICE file is `<CELL>_pex`: `magic-pex` sets it directly via the `sak-pex.sh` option `-n <CELL>_pex`, while for `klayout-pex` it is automatically renamed from `<CELL>`, the name kpex writes.
+The `.subckt` name in the extracted SPICE file is `<CELL>_pex`: `magic-pex` sets it directly via the `sak-pex.sh` option `--name <CELL>_pex`, while for `klayout-pex` it is automatically renamed from `<CELL>`, the name kpex writes.
 
 Both targets start by running `symbol-pex` (see above), so `schematic/xschem/<CELL>_pex.sym` always reflects the current cell symbol. The `.subckt` pin order in the extracted SPICE file is then reordered with `sak-pin-reorder.py` (installed in the IIC-OSIC-TOOLS container) to match that symbol's pin positions, matching by `sim_pinname` because the symbol and the layout use different pin names. Both targets finish by running [`scripts/check_pex_ports.py`](scripts/check_pex_ports.py), which verifies that every pin of the `.subckt` really reaches the circuit and fails the target otherwise. It is the same check the analog macro runs, see [`macros/inverter/README.md`](../inverter/README.md) for the two cases it catches.
 
