@@ -264,9 +264,9 @@ All `simulations/` folders are generated and git-ignored.
 
 The DRC, LVS, PEX, render and file-browser targets call the `sak-*` Swiss-Army-Knife scripts of the [IIC-OSIC-TOOLS](https://github.com/iic-jku/IIC-OSIC-TOOLS). They are pre-installed in the container and are on `PATH`, so the Makefiles call them by name and no copy is kept in this repository:
 
-- `sak-drc.sh` — DRC with Magic or KLayout
-- `sak-lvs.sh` — LVS with Magic + Netgen or KLayout
-- `sak-pex.sh` — parasitic extraction with Magic
+- `sak-drc.py` — DRC with Magic or KLayout
+- `sak-lvs.py` — LVS with Magic + Netgen or KLayout
+- `sak-pex.py` — parasitic extraction with Magic
 - `sak-pin-reorder.py` — reorders extracted `.subckt` pins to match an Xschem symbol
 - `sak-render.py` — renders a layout GDS to PNG
 - `sak-open.py` — the file browser behind `make open`
