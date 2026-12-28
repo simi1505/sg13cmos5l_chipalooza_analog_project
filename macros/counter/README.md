@@ -583,7 +583,7 @@ The `EXT_MODE` parameter selects the extraction mode:
 - `2` = C-coupled
 - `3` = full-RC (default)
 
-**Magic PEX** uses `sak-pex.sh` (installed in the IIC-OSIC-TOOLS container):
+**Magic PEX** uses `sak-pex.py` (installed in the IIC-OSIC-TOOLS container):
 
 ```sh
 make magic-pex
@@ -606,19 +606,19 @@ make klayout-pex CELL=counter_top EXT_MODE=1
 
 Both targets read `final/gds/<CELL>.gds`, so **`make build-top` (or at least `make copy-final`) has to have run first**. They abort with a clear message if the GDS is missing, instead of failing somewhere inside the extractor. Unlike the analog macro there is no Xschem schematic to hand to kpex as the reference netlist, so `klayout-pex` passes the LibreLane-extracted `netlist/spice/<CELL>.spice` instead.
 
-For full-RC extraction (`EXT_MODE=3`), `magic-pex` additionally exposes the three `extresist` tuning parameters of `sak-pex.sh`. They are ignored in `EXT_MODE=1`/`2`:
+For full-RC extraction (`EXT_MODE=3`), `magic-pex` additionally exposes the three `extresist` tuning parameters of `sak-pex.py`. They are ignored in `EXT_MODE=1`/`2`:
 
-| Variable | `sak-pex.sh` option | Default | Meaning |
+| Variable | `sak-pex.py` option | Default | Meaning |
 | --- | --- | --- | --- |
-| `THRESHOLD` | `-t` | `10000` mOhm | only nets above this resistance are split into an RC network |
-| `MINRES` | `-r` | `1000` mOhm | resistors below this value are merged away |
-| `MINDELAY` | `-y` | `1` ps | nets with a smaller RC delay are not split (`0` = gate by resistance only) |
+| `THRESHOLD` | `--res-threshold` | `10000` mOhm | only nets above this resistance are split into an RC network |
+| `MINRES` | `--min-res` | `1000` mOhm | resistors below this value are merged away |
+| `MINDELAY` | `--min-delay` | `1` ps | nets with a smaller RC delay are not split (`0` = gate by resistance only) |
 
 ```sh
 make magic-pex CELL=counter_top EXT_MODE=3 THRESHOLD=5000 MINRES=500 MINDELAY=2
 ```
 
-The `.subckt` name in the extracted SPICE file is `<CELL>_pex`: `magic-pex` sets it directly via the `sak-pex.sh` option `-n <CELL>_pex`, while for `klayout-pex` it is automatically renamed from `<CELL>`, the name kpex writes.
+The `.subckt` name in the extracted SPICE file is `<CELL>_pex`: `magic-pex` sets it directly via the `sak-pex.py` option `--name <CELL>_pex`, while for `klayout-pex` it is automatically renamed from `<CELL>`, the name kpex writes.
 
 Both targets start by running `symbol-pex` (see above), so `schematic/xschem/<CELL>_pex.sym` always reflects the current cell symbol. The `.subckt` pin order in the extracted SPICE file is then reordered with `sak-pin-reorder.py` (installed in the IIC-OSIC-TOOLS container) to match that symbol's pin positions, matching by `sim_pinname` because the symbol and the layout use different pin names. Both targets finish by running [`scripts/check_pex_ports.py`](scripts/check_pex_ports.py), which verifies that every pin of the `.subckt` really reaches the circuit and fails the target otherwise. It is the same check the analog macro runs, see [`macros/inverter/README.md`](../inverter/README.md) for the two cases it catches.
 
